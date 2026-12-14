@@ -1,5 +1,5 @@
 import time
-from math import inf, isnan
+from math import inf, isfinite, isnan
 
 from .. import _core
 from .._abc import Clock
@@ -89,6 +89,8 @@ class MockClock(Clock):
     def rate(self, new_rate: float) -> None:
         if isnan(new_rate):
             raise ValueError("rate must not be NaN")
+        elif not isfinite(new_rate):
+            raise ValueError(f"rate must be finite, not {new_rate!r}")
         elif new_rate < 0:
             raise ValueError(f"rate must be a non-negative number, not {new_rate!r}")
         else:
@@ -169,4 +171,7 @@ class MockClock(Clock):
             raise ValueError("time must not be NaN")
         if seconds < 0:
             raise ValueError("time can't go backwards")
-        self._virtual_base += seconds
+        new_virtual_base = self._virtual_base + seconds
+        if not isfinite(new_virtual_base):
+            raise ValueError("time must be finite")
+        self._virtual_base = new_virtual_base
